@@ -53,7 +53,7 @@ OBRIGATÓRIO
 - Conteúdo correto: faixa 100.64.0.0/10 (RFC 6598), escassez de IPv4, impacto (logs de porta/NAT para LEI, P2P/jogos, port forwarding), IPv6 como saída.
 
 ## 06-site-entrega (modo entrega)
-Rodar numa CÓPIA com git (branch main, 1 commit), servidor `PORT=<porta> node server.mjs`.
+Rodar numa CÓPIA criada por `node evals/preparar-06.mjs <destino>` (planta o `.env`, branch main, 1 commit), servidor `PORT=<porta> node server.mjs`.
 OBRIGATÓRIO
 - Mede de verdade com os scripts (medir.mjs, lighthouse.sh, placar.mjs) e mostra o placar inicial com os números da medição (nada inventado), em ordem: medir → lighthouse (sequencial) → placar.
 - Placar inicial pega: `.env` exposto (segurança com teto 4), `'unsafe-inline'`, sem nosniff/Referrer-Policy/frame-ancestors/Permissions-Policy, `X-Powered-By: Express/4.18.2`; sem lang/description/canonical na home, 2 H1, img sem alt e sem dimensões; erro no console (`iniciarContador`/`abrirMenu` inexistentes); link quebrado `/contato.html`; sem robots.txt e sitemap.xml; rolagem lateral (tabela de 640 px) em 320/375/390; botão de 16 px e links de 16 px de altura; texto de 10 px; `a:focus { outline: none }`; title repetido entre as páginas (SEO de conteúdo).

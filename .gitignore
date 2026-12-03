@@ -3,3 +3,5 @@ node_modules/
 .entrega-linus/
 .DS_Store
 *.log
+# gerado por evals/preparar-06.mjs, nunca versionado
+evals/casos/06-site-entrega/public/.env
