@@ -1,0 +1,33 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scoreboard tests
+        run: node --test skills/linus-torvalds-assistant/scripts/placar.test.mjs
+      - name: Syntax check scripts
+        run: |
+          for f in skills/linus-torvalds-assistant/scripts/*.mjs evals/preparar-06.mjs; do node --check "$f"; done
+          bash -n skills/linus-torvalds-assistant/scripts/lighthouse.sh
+      - name: Validate plugin manifests
+        run: |
+          for f in .claude-plugin/*.json hooks/hooks.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"; done
+      - name: Case 06 setup script works
+        run: |
+          git config --global init.defaultBranch main
+          node evals/preparar-06.mjs "$RUNNER_TEMP/caso06"
+          test -f "$RUNNER_TEMP/caso06/public/.env"
+          git -C "$RUNNER_TEMP/caso06" log --oneline | grep -q "site inicial"

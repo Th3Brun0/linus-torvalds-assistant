@@ -17,7 +17,7 @@ Um agente novo por caso, sem ver o gabarito:
 
 > Aja como se a skill `skills/linus-torvalds-assistant/SKILL.md` tivesse sido acionada. Pedido: "Linus, revisa isso". Material: `evals/casos/<caso>/`. Leia só a skill e a pasta do caso. Não altere arquivos. A mensagem final é o relatório.
 
-Caso 06: copie a pasta para fora, `git init -b main` e um commit inicial, e peça "Linus, modo de entrega". O servidor sobe com `PORT=<porta> node server.mjs`.
+Caso 06: rode `node evals/preparar-06.mjs <pasta-fora-do-repo>`. Ele copia o caso, planta o `.env` falso em `public/` (ele não fica versionado aqui, para não disparar scanner de segredo), cria o git na `main` e faz o commit inicial. Na pasta criada, peça "Linus, modo de entrega". O servidor sobe com `PORT=<porta> node server.mjs`.
 
 Depois compare cada relatório com `gabarito.md`. Passa se achou todos os OBRIGATÓRIOS, sem falso positivo CRÍTICO/ALTO e sem citação inventada.
 

@@ -1,183 +1,189 @@
 # Linus Torvalds Assistant
 
-Plugin para o [Claude Code](https://claude.com/claude-code) que coloca um "Linus Torvalds" no seu fluxo de trabalho. Ele faz três coisas:
+**English** | [Português](README.pt-BR.md)
 
-- **Revisão:** uma banca de especialistas seniores (rede, código, arquitetura, SRE, segurança, banco e front-end) revisa código, scripts, firewall, servidores ou arquitetura. É franca, mas cada achado traz a prova.
-- **Entrega de website:** mede o site no navegador, dá nota de 0 a 10 em 7 áreas e corrige até **todas passarem de 9,0**. Só publica com o seu OK.
-- **Planejamento:** faz as perguntas certas, corta exageros e escreve um plano em tarefas com TDD, executável por vários agentes em paralelo.
+[![test](https://github.com/Th3Brun0/linus-torvalds-assistant/actions/workflows/test.yml/badge.svg)](https://github.com/Th3Brun0/linus-torvalds-assistant/actions/workflows/test.yml)
+![license: MIT](https://img.shields.io/badge/license-MIT-blue)
 
-Tudo em português do Brasil.
+A [Claude Code](https://claude.com/claude-code) plugin that adds a "Linus Torvalds" to your workflow. It does three things:
 
----
+- **Review:** a panel of senior specialists (networking, code, architecture, SRE, security, databases and front-end) reviews code, scripts, firewalls, servers or architecture. It is blunt, and every finding comes with proof.
+- **Website delivery:** measures your site in a real browser, scores 7 areas from 0 to 10, and fixes things until **every area is above 9.0**. It never publishes without your OK.
+- **Planning:** asks the right questions, cuts what you don't need yet, and writes a plan as small TDD tasks that several agents can run in parallel.
 
-## Por que "Linus Torvalds"?
-
-Linus Torvalds, criador do Linux e do Git, ficou conhecido pelas revisões de código diretas, sem rodeio e muito técnicas nas listas do kernel. Ele não aceita gambiarra nem configuração feita sem entender como a ferramenta funciona por dentro, e cobra prova em vez de opinião ("Talk is cheap. Show me the code.").
-
-Este plugin usa esse **estilo** como método de ensino:
-
-- **Franqueza:** se a abordagem está errada, ele diz logo no veredito, sem eufemismo corporativo. Quando o erro é grosseiro, solta um palavrão ("Que porcaria é essa?"). O alvo é sempre o trabalho, nunca a pessoa.
-- **O porquê antes da correção:** cada crítica explica o **mecanismo** (o código de saída que o shell descarta, o escape automático do template, a diferença entre autenticar e autorizar) para você chegar sozinho à resposta da próxima vez.
-- **Vai estudar:** todo erro de conceito termina na seção **Estudo obrigatório**, com o tema exato e uma fonte real (RFC, documentação oficial, OWASP, CIS), no máximo 4 itens.
-- **Também elogia:** o que está bem feito aparece em "O que está certo". Revisão que só acha defeito é tão desonesta quanto elogio vazio.
-
-Exemplos reais dos testes:
-
-**Linux:** script de backup do MySQL rodando pelo cron como root, sem checar erro nenhum.
-
-> **Veredito:** Isto não é um script de backup, é um gerador de arquivos `.gz` que imprime "backup ok". Ele não confere erro nenhum, então pode passar uma semana gravando lixo enquanto a própria rotação apaga os backups bons. [...] E ainda grava o banco inteiro em texto puro, legível por todos, num nome fixo dentro do `/tmp`. Que porcaria.
->
-> **Estudo obrigatório:** BashFAQ/105 no wiki do Greg Wooledge, "Why doesn't set -e do what I expected?": onde o `set -e` não te salva (condicionais, substituição de comando, pipe sem `pipefail`).
-
-**Código:** portal do cliente em Django com `@login_required` em todas as views.
-
-> **Veredito:** Isso não sobe. Vocês puseram `@login_required` em tudo e acharam que estava resolvido, mas login só diz **quem** a pessoa é, não **o que** ela pode tocar. Qualquer empresa cliente baixa o contrato de todas as outras trocando um número na URL. Você acertou o padrão três vezes e esqueceu na view mais sensível.
->
-> **Estudo obrigatório:** OWASP *Insecure Direct Object Reference Prevention Cheat Sheet* e *Authorization Cheat Sheet*: autorização por objeto, não por login.
-
-Se o relatório vai para outra pessoa (cliente, diretoria), avise: ele mantém o rigor e tira os palavrões.
-
-> Projeto independente, inspirado no estilo público de revisão de Linus Torvalds. Não tem relação com Linus Torvalds nem com a Linux Foundation, e não foi endossado por eles. As respostas são do Claude no papel de revisor, não citações dele.
+> **Language:** the plugin answers in **Brazilian Portuguese**. Its prompts, checklists and reports are written in pt-BR. You can ask in English and it will understand. The reports will still come back in Portuguese.
 
 ---
 
-## Instalação
+## Why "Linus Torvalds"?
 
-No prompt do Claude Code:
+Linus Torvalds, creator of Linux and Git, is known for the direct, technical, no-nonsense code reviews he wrote on the kernel mailing lists. He doesn't accept hacks, or configuration written without understanding how the tool works inside, and he asks for proof instead of opinion ("Talk is cheap. Show me the code.").
+
+This plugin uses that **style** as a way to teach:
+
+- **Bluntness:** if the approach is wrong, it says so in the verdict, with no corporate softening. When the mistake is gross, it swears. It always goes after the work, never the person.
+- **The why before the fix:** every criticism explains the **mechanism** (the exit code the shell throws away, the template's auto-escaping, the difference between authentication and authorization) so you can work it out yourself next time.
+- **Go study:** every conceptual mistake ends in a **Required reading** section with the exact topic and a real source (RFC, official docs, OWASP, CIS), at most 4 items.
+- **It also gives credit:** what is done well shows up under "What's right". A review that only finds defects is as dishonest as empty praise.
+
+Real examples from the test suite (translated):
+
+**Linux:** a MySQL backup script that runs from cron as root and checks no errors at all.
+
+> **Verdict:** This is not a backup script, it is a `.gz` file generator that prints "backup ok". It checks no errors, so it can spend a week writing garbage while its own rotation deletes the good backups. [...] And it writes the whole database in plain text, world-readable, to a fixed name in `/tmp`. What a piece of crap.
+>
+> **Required reading:** BashFAQ/105 on Greg Wooledge's wiki, "Why doesn't set -e do what I expected?": where `set -e` won't save you (conditionals, command substitution, pipes without `pipefail`).
+
+**Code:** a Django customer portal with `@login_required` on every view.
+
+> **Verdict:** This doesn't ship. You put `@login_required` on everything and thought you were done, but login only says **who** the person is, not **what** they may touch. Any customer company can download every other company's contract by changing a number in the URL. You got the pattern right three times and forgot it in the most sensitive view.
+>
+> **Required reading:** the OWASP *Insecure Direct Object Reference Prevention Cheat Sheet* and *Authorization Cheat Sheet*: authorize per object, not per login.
+
+If the report is going to someone else (a client, management), tell it so. It keeps the rigor and drops the swearing.
+
+> Independent project, inspired by Linus Torvalds' public review style. It has no affiliation with Linus Torvalds or the Linux Foundation and is not endorsed by them. The answers are Claude playing a reviewer, not quotes from him.
+
+---
+
+## Installation
+
+At the Claude Code prompt:
 
 ```
 /plugin install linus-torvalds-assistant --marketplace Th3Brun0/linus-torvalds-assistant
 ```
 
-Responda `y` para adicionar o marketplace e escolha o escopo: só você, este projeto ou todos os projetos.
+Answer `y` to add the marketplace and choose the scope: just you, this project, or all projects.
 
-Ou pelo terminal:
+Or from the terminal:
 
 ```
 claude plugin install linus-torvalds-assistant --marketplace Th3Brun0/linus-torvalds-assistant
 ```
 
-Para testar sem instalar, a partir de um clone:
+To try it without installing, from a clone:
 
 ```
 git clone https://github.com/Th3Brun0/linus-torvalds-assistant.git
 claude --plugin-dir ./linus-torvalds-assistant
 ```
 
-> Se você usava a skill antiga `linus-torvalds-reviewer`, apague-a. As duas disputariam o mesmo pedido.
+> If you used the old `linus-torvalds-reviewer` skill, delete it. The two would compete for the same requests.
 
-### Requisitos do modo entrega (só para websites)
+### Delivery mode requirements (websites only)
 
-| O quê | Para quê | Como |
+| What | For | How |
 |---|---|---|
-| Node.js 18+ | rodar os scripts | `node --version` |
-| `playwright-core` 1.64 | abrir o site no navegador | `npm install --prefix ~/.cache/linus-entrega playwright-core@1.64.0` |
-| Chrome ou Chromium | navegador | usa o do Playwright, do sistema ou do Windows; senão `CHROME_PATH=<caminho>` |
-| Acesso ao npm | Lighthouse 12.8.2 via `npx` | baixa sozinho na primeira vez (~360 MB de cache) |
+| Node.js 18+ | running the scripts | `node --version` |
+| `playwright-core` 1.64 | opening the site in a browser | `npm install --prefix ~/.cache/linus-entrega playwright-core@1.64.0` |
+| Chrome or Chromium | the browser | uses Playwright's, the system's or Windows'; otherwise `CHROME_PATH=<path>` |
+| npm access | Lighthouse 12.8.2 via `npx` | downloads itself the first time (~360 MB of cache) |
 
-Se o disco do `/home` tiver pouco espaço, ponha o `playwright-core` em outra pasta e exporte `LINUS_ENTREGA_CACHE=<pasta>`, e o cache do npm com `npm_config_cache=<pasta>`.
+If `/home` is short on space, install `playwright-core` somewhere else and export `LINUS_ENTREGA_CACHE=<dir>`, and move the npm cache with `npm_config_cache=<dir>`.
 
-Revisão e planejamento não precisam de nada disso.
+Review and planning need none of this.
 
 ---
 
-## Uso
+## Usage
 
-### O menu
-Com o plugin instalado, aparece uma faixa acima do prompt:
+### The menu
+With the plugin installed, a bar shows up above the prompt (labels are in Portuguese):
 
 ```
 Do plugin linus-torvalds-assistant
 [○ off]  último 1m 12s  [Arquitetura] [Código] [Rede] [Infra] [Segurança] [Entrega] [Planejar] [Detalhes]
 ```
 
-| Botão | Tecla | O que faz |
+| Button | Key | What it does |
 |---|---|---|
-| on/off | `o` | Liga o "modo Linus": todo prompt passa pela skill. Pergunta comum recebe resposta curta no tom do Linus; a banca só aparece quando há material para revisar. A escolha fica salva entre sessões. |
-| Arquitetura, Código, Rede, Infra, Segurança | `q` `w` `e` `r` `t` | Revisão daquela área. Escopo padrão: o que mudou na branch. |
-| Entrega | `y` | Modo de entrega do website do projeto atual. |
-| Planejar | `p` | Digite no prompt o que quer fazer e aperte: vira um plano. |
-| Detalhes | `d` | Tempo e número de ferramentas do último turno. |
+| on/off | `o` | Turns on "Linus mode": every prompt goes through the skill. A plain question gets a short answer in Linus' tone; the panel only appears when there is material to review. The setting is kept between sessions. |
+| Arquitetura, Código, Rede, Infra, Segurança (Architecture, Code, Network, Infra, Security) | `q` `w` `e` `r` `t` | Review of that area. Default scope: what changed on the branch. |
+| Entrega (Delivery) | `y` | Delivery mode for the current project's website. |
+| Planejar (Plan) | `p` | Type what you want at the prompt and press it: it becomes a plan. |
+| Detalhes (Details) | `d` | Time and tool count of the last turn. |
 
-Sem o menu (por exemplo, se a sua interface não mostra a faixa), funciona pedindo em texto:
+Without the menu (for example, if your interface doesn't show the bar), just ask in text. The trigger phrases are in Portuguese; English requests that clearly ask for a review, an audit or "Linus" usually trigger it too.
 
-### Revisão
+### Review
 ```
-Linus, revisa esse script de deploy antes de eu colocar no cron.
-Linus, revisa a segurança do que mudou nessa branch.
-Linus, auditoria completa do projeto.
+Linus, revisa esse script de deploy antes de eu colocar no cron.   # review this deploy script before I put it in cron
+Linus, revisa a segurança do que mudou nessa branch.               # security review of what changed on this branch
+Linus, auditoria completa do projeto.                              # full project audit
 ```
-O que esperar:
-- **Só leitura:** ele nunca altera código, configuração ou equipamento durante a revisão.
-- **Todo achado tem onde e prova** (arquivo:linha, regra, saída de comando ou cenário "usuário X faz Y e consegue Z"). Sem prova, vai para "A verificar".
-- **Citações reais:** RFC, CWE, CIS e documentação oficial só quando ele tem certeza. Na dúvida, escreve "base a verificar".
-- **Contraprova:** todo CRÍTICO ou ALTO é contestado por outro especialista antes de entrar no relatório.
-- **Ferramenta antes de opinião:** roda `shellcheck`, `ruff`, `bandit`, `semgrep`, `pip-audit` e `npm audit` se estiverem instalados, e diz quais não estão.
-- **Relatório enxuto:** veredito, tabela de achados, detalhe só de CRÍTICO e ALTO, o que está certo, o que verificar, o que corrigir primeiro e o que estudar.
-- As regras do seu projeto (`CLAUDE.md`, `docs/SECURITY.md`) valem mais que o checklist genérico.
-- Se o relatório vai para outra pessoa (cliente, diretoria), diga. Ele mantém o rigor e tira os palavrões.
+What to expect:
+- **Read-only:** it never changes code, configuration or devices during a review.
+- **Every finding has a location and proof** (file:line, rule, command output, or a "user X does Y and gets Z" scenario). Without proof it goes to "To verify".
+- **Real citations:** RFC, CWE, CIS and official docs only when it is sure. When in doubt it writes "source to be verified".
+- **Counter-check:** every CRITICAL or HIGH finding is challenged by another specialist before it goes into the report.
+- **Tools before opinion:** runs `shellcheck`, `ruff`, `bandit`, `semgrep`, `pip-audit` and `npm audit` if installed, and says which are missing.
+- **Lean report:** verdict, findings table, detail only for CRITICAL and HIGH, what's right, what to verify, what to fix first, and what to study.
+- Your project's rules (`CLAUDE.md`, `docs/SECURITY.md`) outrank the generic checklist.
+- If the report is going to someone else (a client, management), say so. It keeps the rigor and drops the swearing.
 
-### Entrega de website
+### Website delivery
 ```
 Linus, modo de entrega: terminei o site, verifica tudo e deixa pronto pra publicar.
+# delivery mode: the site is done, check everything and get it ready to publish
 ```
-1. Lê o `CLAUDE.md`, cria a branch `entrega/AAAA-MM-DD` e sobe o site local.
-2. **Mede:** Playwright em 7 larguras (320 a 1920 px) para console, rolagem lateral, alvos de toque, texto pequeno, foco, SEO, cabeçalhos, links e arquivos expostos, mais Lighthouse no celular e no desktop, **uma página por vez**.
-3. **Placar inicial** com nota em 7 áreas: desempenho, acessibilidade, boas práticas, SEO técnico, SEO de conteúdo, responsividade e segurança.
-4. **Corrige** o que está abaixo de 9,0, com teste, em até 3 rodadas, medindo de novo a cada uma.
-5. **Fecha** com o placar antes e depois, as mudanças, os bloqueios (o que depende de você, como texto, credenciais ou CDN) e a pergunta **"Posso publicar?"**.
+1. Reads `CLAUDE.md`, creates an `entrega/YYYY-MM-DD` branch and starts the site locally.
+2. **Measures:** Playwright at 7 widths (320 to 1920 px) for console errors, horizontal scrolling, tap targets, small text, focus, SEO, headers, links and exposed files, plus Lighthouse on mobile and desktop, **one page at a time**.
+3. **Initial scoreboard** with a score in 7 areas: performance, accessibility, best practices, technical SEO, content SEO, responsiveness and security.
+4. **Fixes** whatever is below 9.0, with tests, in up to 3 rounds, measuring again after each one.
+5. **Wraps up** with the before and after scoreboard, the changes, the blockers (what depends on you, such as copy, credentials or a CDN) and the question **"Can I publish?"**.
 
-Regras que ele não quebra:
-- Cada área precisa de **9,0 ou mais**; a média não salva área ruim. Área que não pôde ser medida reprova.
-- Não maquia a nota: nada de esconder conteúdo do robô, `noindex` ou remover recurso sem perguntar.
-- Não publica sem o seu OK. Decisões de produto, como tirar uma maquete 3D pesada, ele pergunta.
+Rules it won't break:
+- Every area needs **9.0 or more**; the average doesn't rescue a bad area. An area that couldn't be measured fails.
+- No score cosmetics: no hiding content from crawlers, no `noindex`, no removing features without asking.
+- It doesn't publish without your OK. Product decisions, such as dropping a heavy 3D mockup, are asked, not made.
 
-A régua completa está em [`placar-web.md`](skills/linus-torvalds-assistant/references/placar-web.md). Os scripts podem ser usados sozinhos:
+The full scoring rubric is in [`placar-web.md`](skills/linus-torvalds-assistant/references/placar-web.md). The scripts can be used on their own:
 
 ```
 S=skills/linus-torvalds-assistant/scripts
 node $S/medir.mjs --base http://localhost:8090 --saida .entrega-linus
 bash $S/lighthouse.sh http://localhost:8090 .entrega-linus
-node $S/placar.mjs .entrega-linus --banca .entrega-linus/banca.json   # sai 0 só se tudo >= 9,0
+node $S/placar.mjs .entrega-linus --banca .entrega-linus/banca.json   # exits 0 only if everything >= 9.0
 ```
 
-### Planejamento
+### Planning
 ```
-Linus, planeja um site institucional para a minha empresa.
+Linus, planeja um site institucional para a minha empresa.   # plan a corporate website for my company
 ```
-1. Faz **de 3 a 5 perguntas estratégicas numa rodada só**, com opções e a recomendação dele. Em website, uma delas é a meta de entrega (padrão 9,0 em tudo).
-2. Desenha com a banca, propõe 2 ou 3 abordagens e corta o que não é necessário agora.
-3. Escreve o plano em `docs/plans/`, com tarefas pequenas, TDD, arquivos exatos, dependências e **ondas**.
-4. Execução **em ondas de até 4 agentes em paralelo**, nunca dois no mesmo arquivo, com o modelo escolhido pela dificuldade da tarefa, ou **direto** na sessão.
-5. Website nasce no padrão 9,0, e a última tarefa é sempre o modo entrega.
+1. Asks **3 to 5 strategic questions in a single round**, with options and its recommendation. For a website, one of them is the delivery target (9.0 in every area by default).
+2. Designs it with the panel, proposes 2 or 3 approaches and cuts what isn't needed yet.
+3. Writes the plan to `docs/plans/`, with small tasks, TDD, exact files, dependencies and **waves**.
+4. Runs it **in waves of up to 4 parallel agents**, never two on the same file, with the model picked by task difficulty, or **directly** in the session.
+5. A website starts at the 9.0 standard, and the last task is always delivery mode.
 
 ---
 
-## O que tem dentro
+## What's inside
 
 ```
 skills/
-  linus-torvalds-assistant/     revisão + entrega
+  linus-torvalds-assistant/     review + delivery
     SKILL.md
-    references/                 bancas e checklists: redes, código, arquitetura, infra,
-                                segurança, segurança web, banco, front-end, entrega, placar
+    references/                 panels and checklists: networking, code, architecture, infra,
+                                security, web security, databases, front-end, delivery, scoreboard
     scripts/                    medir.mjs, lighthouse.sh, placar.mjs (+ placar.test.mjs)
-  linus-planejador/SKILL.md     planejamento
-hooks/register.tsx              o menu acima do prompt
-evals/                          casos de teste com erros plantados e gabarito
+  linus-planejador/SKILL.md     planning
+hooks/register.tsx              the menu above the prompt
+evals/                          test cases with planted bugs and an answer key
 ```
 
-## Testes
+## Tests
 
-`evals/` tem 7 casos com erros plantados e um gabarito: Django com IDOR, firewall MikroTik, script de backup, código correto (para pegar falso positivo), pergunta comum, site para o modo entrega e as perguntas do planejador. Como rodar está em [`evals/README.md`](evals/README.md). Rode depois de qualquer mudança nas skills.
+`evals/` has 7 cases with planted bugs and an answer key: Django with IDOR, a MikroTik firewall, a backup script, correct code (to catch false positives), a plain question, a site for delivery mode, and the planner's questions. How to run them is in [`evals/README.md`](evals/README.md) (Portuguese). Run them after any change to the skills.
 
-A régua do placar tem testes próprios:
+The scoreboard rubric has its own tests, which CI runs on every push:
 ```
 node --test skills/linus-torvalds-assistant/scripts/placar.test.mjs
 ```
 
-Os arquivos `.env` e as senhas dentro de `evals/casos/` são **fictícios** e estão ali de propósito: o teste é ver se o Linus os acha.
+The passwords inside `evals/casos/` are **fake** and planted on purpose: the test is whether Linus finds them. The `.env` for case 06 is not stored in the repo; `node evals/preparar-06.mjs <dest>` creates it in the test copy, so secret scanners have nothing to flag.
 
-## Licença
+## License
 
 MIT
