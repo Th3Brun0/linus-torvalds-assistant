@@ -9,13 +9,23 @@
 
 ## Checklist geral
 - Correção: casos de borda, nulos, vazios, overflow, fuso horário, encoding, concorrência (race, deadlock).
-- Tratamento de erro: nada engolido em silêncio; erro com contexto; falha alta e cedo.
+- Tratamento de erro: nada engolido em silêncio; erro com contexto; falha alta e cedo (detalhe em "Falhas silenciosas" abaixo).
 - Recursos: arquivos, conexões, locks e goroutines/threads sempre liberados.
 - Complexidade: algoritmo adequado ao volume (O(n²) escondido, N+1 em banco).
 - Legibilidade: nomes, funções pequenas, sem duplicação, sem "comentário que pede desculpas".
 - Testes existem para o caminho crítico e para o bug corrigido.
 - Dependências: versões fixadas, nada abandonado ou com CVE conhecido.
 - Segredos fora do código e fora do repositório.
+
+## Falhas silenciosas (caçar ativamente)
+Erro que vira "deu certo" é pior que erro que derruba: o derrubado alguém vê; o silencioso vira dado errado, decisão errada ou brecha aberta.
+- `except: pass`, `except Exception: return []`/`None`/`{}`, `catch {}`, `.catch(() => [])`, `|| true` em shell: o chamador não distingue "vazio" de "quebrou".
+- Fallback que esconde a falha: valor padrão, cache velho ou "modo degradado" sem aviso nem log de nível adequado.
+- Recurso de segurança que desliga sozinho quando falta dependência (scanner, validação, rate limiter, TLS verify) e só registra em DEBUG. Falta de proteção tem de falhar fechado ou avisar alto.
+- Status ignorado: resposta HTTP sem checar código, `subprocess` sem checar retorno, pipe que esconde a falha do primeiro comando.
+- Stack trace perdido: `raise Exception("erro")` no lugar de `raise ... from e`; log que registra a mensagem e joga fora o contexto.
+- Log-and-forget: registra o erro e segue como se nada tivesse acontecido.
+- Sem timeout em rede, arquivo remoto ou banco; sem rollback em trabalho transacional que falhou no meio.
 
 ## Por linguagem (o analista sênior cobra)
 - **Bash/Shell**: `set -euo pipefail`; variáveis sempre entre aspas; `[[ ]]`; sem parsing de `ls`; `mktemp` para temporários; `trap` para limpeza; ShellCheck sem avisos.
