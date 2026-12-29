@@ -162,7 +162,8 @@ skills/
   linus-torvalds-assistant/     revisão + entrega
     SKILL.md
     references/                 bancas e checklists: redes, código, arquitetura, infra,
-                                segurança, segurança web, banco, front-end, entrega, placar
+                                segurança, segurança web, banco, IA/agentes, front-end,
+                                entrega, placar
     scripts/                    medir.mjs, lighthouse.sh, placar.mjs (+ placar.test.mjs)
   linus-planejador/SKILL.md     planejamento
 hooks/register.tsx              o menu acima do prompt

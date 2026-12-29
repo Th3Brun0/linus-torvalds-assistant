@@ -12,9 +12,14 @@
 - Sem `SELECT *` em código de produção; sem N+1 vindo do ORM.
 - Transações com o nível de isolamento correto e curtas; locks e deadlocks considerados.
 - Chaves primárias, estrangeiras e restrições (NOT NULL, CHECK, UNIQUE) no banco, não só na aplicação.
-- Tipos certos (dinheiro não é float; data com fuso definido).
+- Tipos certos: dinheiro em `numeric`/decimal, nunca float; data e hora com fuso (`timestamptz` no PostgreSQL); `bigint` para IDs de tabela que cresce.
+- Toda chave estrangeira com índice (senão o DELETE no pai e o JOIN varrem a tabela filha).
+- Paginação por cursor (`WHERE id > $ultimo`) em tabela grande, não `OFFSET` alto.
+- Nunca segurar transação ou lock durante chamada externa (API, e-mail, LLM): o lock dura o tempo da rede.
+- Ordem de lock consistente (`ORDER BY id FOR UPDATE`) para evitar deadlock; fila em tabela com `FOR UPDATE SKIP LOCKED`.
+- Inserção em lote (multi-row `INSERT` ou `COPY`), não um `INSERT` por iteração de laço.
 - Migrações versionadas, reversíveis e testadas; mudança de esquema sem travar tabela grande em produção.
-- Usuário da aplicação com privilégio mínimo; sem acesso de superusuário.
+- Usuário da aplicação com privilégio mínimo; sem acesso de superusuário nem `GRANT ALL`; quem só lê (relatório, agente de IA, réplica) usa usuário só leitura.
 - Backup com PITR, restauração testada; replicação monitorada (lag).
 - Manutenção: vacuum/autovacuum (PostgreSQL), estatísticas, fragmentação.
 

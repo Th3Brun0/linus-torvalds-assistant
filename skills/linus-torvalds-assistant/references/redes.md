@@ -27,6 +27,21 @@
 - VLAN nativa ≠ VLAN de gerência; portas de acesso vs trunk definidas; bridge VLAN filtering ligado de fato (RouterOS).
 - STP ligado com root bridge escolhido, BPDU guard em portas de acesso.
 
+**Plano de gerência e higiene**
+- Sem credencial padrão ou em texto puro; SNMP sem community `public`/`private` (e nunca com escrita); preferir SNMPv3.
+- Sem Telnet nem SSHv1; acesso de gerência (VTY, Winbox, API, web) limitado à sub-rede de gerência.
+- NTP configurado, logs com timestamp e envio para servidor remoto: sem isso não há como investigar incidente.
+
+**Referências e consistência**
+- Objeto referenciado e não definido: ACL, address-list, interface-list, route-map, prefix-list, community-list ou fila usada numa regra mas inexistente (o comportamento vira "casa tudo" ou "não casa nada", conforme o fabricante).
+- Sub-redes sobrepostas, IP duplicado em interfaces, VLAN usada num trunk e não criada.
+
+**Mudança em janela de manutenção**
+- Comando destrutivo (`reload`, `erase`, `/system reset-configuration`, remover processo de roteamento, `no interface` em massa) sem plano de volta é BLOQUEIO.
+- Mudança remota com risco de perder o acesso tem trava de segurança: Safe Mode (RouterOS), `reload in` / `commit confirmed` (Cisco/Juniper), ou agendador que desfaz.
+- Backup/export antes, verificação depois, com o comando de leitura que prova o resultado.
+- Nunca recomendar remover ACL, desligar firewall ou abrir gerência "só para testar".
+
 **Desempenho e capacidade**
 - Regras que forçam processamento em CPU desnecessário (mangle em todo pacote, layer7, regex).
 - Filas/QoS: tipo de fila adequado (fq_codel/cake para bufferbloat), limites coerentes.
